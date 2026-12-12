@@ -7,16 +7,16 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- JSZip (untuk ekstrak master.zip) -->
+  <!-- JSZip (ekstrak master.zip) -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <!-- SheetJS (fallback jika membaca master emway.xls langsung) -->
+  <!-- SheetJS (fallback membaca master emway.xls langsung) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Html5-QRCode (Scanner Barcode Kamera) -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -27,216 +27,210 @@
             sans: ['Inter', 'sans-serif'],
           },
           colors: {
-            limeNeon: '#C8F92E',
-            limeSoft: '#E9FF9E',
-            brandPurple: '#7C3AED',
-            lavender: '#EDE9FE',
-            ink: '#0E0E11',
-            canvas: '#F8F9FA',
+            cream: '#F6F4F0',
+            sand: '#EDE9E2',
+            coral: '#E87A48',
+            coralSoft: '#FDF1EB',
+            charcoal: '#242320',
+            charcoalDark: '#1C1B19',
+            warmGrey: '#7E7970',
           },
           boxShadow: {
-            soft: '0 12px 32px -12px rgba(14, 14, 17, 0.08)',
-            pop: '0 18px 40px -15px rgba(124, 58, 237, 0.24)',
+            card: '0 8px 30px -10px rgba(36, 35, 32, 0.06)',
+            float: '0 16px 40px -12px rgba(36, 35, 32, 0.14)',
           }
         }
       }
     }
   </script>
   <style>
-    body { background-color: #F8F9FA; color: #0E0E11; scroll-behavior: smooth; }
+    body { background-color: #F6F4F0; color: #242320; scroll-behavior: smooth; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .doodle-underline {
-      background-image: linear-gradient(120deg, #C8F92E 0%, #C8F92E 100%);
-      background-repeat: no-repeat;
-      background-size: 100% 38%;
-      background-position: 0 88%;
-    }
-    #reader video { border-radius: 20px; object-fit: cover; }
+    #reader video { border-radius: 18px; object-fit: cover; }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-limeNeon selection:text-ink">
+<body class="font-sans antialiased selection:bg-coralSoft selection:text-coral pb-28 md:pb-12">
 
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-black/5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+  <!-- TOP NAVIGATION (Minimalist Desktop & Mobile Header) -->
+  <header class="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-charcoal/5">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
       <!-- Logo -->
       <a href="#top" class="flex items-center gap-3 group">
-        <div class="w-11 h-11 rounded-2xl bg-ink flex items-center justify-center text-limeNeon font-display font-extrabold text-xl shadow-soft group-hover:rotate-6 transition-transform">
-          E✦
+        <div class="w-10 h-10 rounded-full bg-charcoal text-white flex items-center justify-center font-display font-bold text-base shadow-card group-hover:bg-coral transition-colors">
+          E
         </div>
         <div>
-          <span class="font-display font-extrabold text-xl tracking-tight text-ink block leading-none">EmwayVault</span>
-          <span class="text-[11px] font-semibold text-brandPurple tracking-wider uppercase">Master Lookup Engine</span>
+          <span class="font-display font-bold text-lg tracking-tight text-charcoal block leading-none">EmwayVault</span>
+          <span class="text-[11px] font-medium text-warmGrey">Master Emway Lookup</span>
         </div>
       </a>
 
-      <!-- Center Nav -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-neutral-600">
-        <a href="#dashboard" class="hover:text-ink transition-colors">Dashboard</a>
-        <a href="#lookup" class="hover:text-ink transition-colors">Cari / Scan</a>
-        <a href="#recent" class="hover:text-ink transition-colors">Riwayat Scan</a>
-        <a href="#panduan" class="hover:text-ink transition-colors">Arsitektur</a>
+      <!-- Center Navigation (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-warmGrey">
+        <a href="#dashboard" class="text-charcoal font-semibold hover:text-coral transition-colors">Dashboard</a>
+        <a href="#lookup" class="hover:text-charcoal transition-colors">Pencarian</a>
+        <a href="#recent" class="hover:text-charcoal transition-colors">Riwayat</a>
+        <a href="#panduan" class="hover:text-charcoal transition-colors">Info Master</a>
       </nav>
 
-      <!-- Right Actions -->
+      <!-- Right Icons: Sync Notification + Status Profile -->
       <div class="flex items-center gap-2.5">
-        <button onclick="syncMasterFromGitHub()" id="btnSyncTop" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-ink bg-neutral-100 hover:bg-lavender hover:text-brandPurple transition-colors">
-          <svg id="syncSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button onclick="syncMasterFromGitHub()" id="btnSyncTop" title="Update Master dari GitHub" class="h-10 px-4 rounded-full bg-white text-charcoal hover:text-coral shadow-card inline-flex items-center gap-2 text-xs font-semibold transition-all">
+          <svg id="syncSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span class="hidden sm:inline">Update Master</span>
         </button>
-        <a href="#lookup" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-ink text-limeNeon hover:bg-brandPurple hover:text-white transition-all shadow-soft">
-          Mulai Scan
-        </a>
+
+        <button onclick="toggleSound()" id="btnSound" title="Suara Scan" class="w-10 h-10 rounded-full bg-white text-charcoal hover:text-coral shadow-card flex items-center justify-center transition-colors">
+          <svg id="soundIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 hidden text-warmGrey" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-12">
+  <main id="top" class="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-10 space-y-10">
 
-    <!-- HERO SECTION + DIGITAL WALLET MASTER STATUS CARD -->
-    <section id="dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <!-- Headline -->
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lavender text-brandPurple text-xs font-bold tracking-wide uppercase">
-          <span class="w-2 h-2 rounded-full bg-brandPurple animate-pulse"></span>
-          GitHub Pages • IndexedDB Local Engine
+    <!-- HERO SECTION + FLOATING STATUS CARD -->
+    <section id="dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+      <!-- Left Editorial Copy -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white shadow-card text-xs font-medium text-warmGrey">
+          <span class="w-2 h-2 rounded-full bg-coral"></span>
+          IndexedDB Local Storage • Offline Ready
         </div>
 
-        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight text-ink">
-          Cek Detail Barang <span class="text-brandPurple">Master Emway</span> Dalam <span class="doodle-underline">Hitungan Milidetik.</span>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl leading-[1.15] tracking-tight text-charcoal">
+          Pencarian detail barang <span class="text-coral">Master Emway</span> yang tenang & presisi.
         </h1>
 
-        <p class="text-neutral-600 text-base sm:text-lg max-w-xl leading-relaxed">
-          Scan barcode atau ketik <strong class="text-ink">Item Emway</strong>, <strong class="text-ink">KLS</strong>, maupun <strong class="text-ink">Barcode</strong>. Data tersimpan lokal di perangkat via IndexedDB sehingga ringan, responsif, dan tetap jalan meski sinyal lemah.
+        <p class="text-warmGrey text-base leading-relaxed max-w-xl">
+          Scan barcode atau ketik <span class="text-charcoal font-medium">Item Emway</span>, <span class="text-charcoal font-medium">KLS</span>, maupun <span class="text-charcoal font-medium">Barcode</span>. Seluruh data tersimpan ringan di perangkat Anda untuk respons instan.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="openScannerModal()" class="px-7 py-3.5 rounded-full bg-ink text-limeNeon font-bold text-sm hover:bg-brandPurple hover:text-white transition-colors shadow-soft inline-flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
-            Scan Barcode Kamera
+          <button onclick="openScannerModal()" class="px-6 py-3.5 rounded-full bg-coral text-white font-display font-semibold text-sm hover:bg-charcoal transition-colors shadow-card inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
+            Scan Barcode
           </button>
-          <button onclick="syncMasterFromGitHub()" class="px-6 py-3.5 rounded-full bg-white border border-black/10 text-sm font-bold text-ink hover:border-brandPurple transition-colors">
-            Sinkronkan Master GitHub
-          </button>
+          <a href="#lookup" class="px-6 py-3.5 rounded-full bg-white text-charcoal font-display font-semibold text-sm hover:text-coral transition-colors shadow-card">
+            Input Manual
+          </a>
         </div>
       </div>
 
-      <!-- Right: Lime Green Digital Wallet Style Status Card -->
-      <div class="lg:col-span-5 relative">
-        <div class="absolute -top-6 -right-4 w-36 h-36 bg-brandPurple/20 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div class="relative rounded-[32px] bg-limeNeon text-ink p-7 sm:p-8 shadow-soft border border-black/10 overflow-hidden">
-          <svg class="absolute -right-8 -top-8 w-44 h-44 text-black/5 pointer-events-none" viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="18" stroke-dasharray="16 14" />
-          </svg>
-
-          <div class="flex items-center justify-between mb-6 relative z-10">
-            <span class="px-3.5 py-1 rounded-full bg-ink text-limeNeon text-xs font-bold uppercase tracking-wider">
-              IndexedDB Vault
-            </span>
-            <span id="dbStatusBadge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/70 text-ink">
+      <!-- Right White Floating Vault Card -->
+      <div class="lg:col-span-5">
+        <div class="rounded-[24px] bg-white p-7 shadow-card space-y-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-coralSoft text-coral flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-warmGrey">Database Perangkat</p>
+                <p class="font-display font-bold text-sm text-charcoal">master emway.xls</p>
+              </div>
+            </div>
+            <span id="dbStatusBadge" class="px-3 py-1 rounded-full bg-cream text-warmGrey text-[11px] font-semibold">
               Memeriksa...
             </span>
           </div>
 
-          <div class="relative z-10 mb-6">
-            <p class="text-xs font-bold uppercase tracking-wider opacity-70">Total SKU Tersimpan di Perangkat</p>
-            <div id="heroTotalSku" class="font-display font-extrabold text-5xl sm:text-[54px] tracking-tight tabular-nums leading-none mt-1">
-              0
+          <div class="pt-1">
+            <p class="text-xs font-medium text-warmGrey">Total SKU Tersimpan</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="heroTotalSku" class="font-display font-bold text-4xl sm:text-5xl text-charcoal tabular-nums">0</span>
+              <span class="text-xs font-medium text-warmGrey">item</span>
             </div>
-            <p id="heroLastSync" class="mt-2 text-xs font-bold text-ink/75">
-              Belum pernah sinkronisasi
-            </p>
+            <p id="heroLastSync" class="text-xs text-warmGrey mt-2">Belum pernah sinkronisasi</p>
           </div>
 
-          <!-- Progress Bar (hanya muncul saat sync) -->
-          <div id="syncProgressWrap" class="hidden relative z-10 mb-5">
-            <div class="flex justify-between text-xs font-bold mb-1">
+          <!-- Progress Indicator (Muncul saat Sync) -->
+          <div id="syncProgressWrap" class="hidden space-y-1.5">
+            <div class="flex justify-between text-xs font-medium text-warmGrey">
               <span id="syncProgressLabel">Mengunduh master...</span>
-              <span id="syncProgressPct" class="tabular-nums">0%</span>
+              <span id="syncProgressPct" class="tabular-nums text-charcoal">0%</span>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-black/15 overflow-hidden">
-              <div id="syncProgressBar" class="h-full bg-ink rounded-full transition-all duration-200" style="width: 0%"></div>
+            <div class="w-full h-1.5 rounded-full bg-cream overflow-hidden">
+              <div id="syncProgressBar" class="h-full bg-coral rounded-full transition-all duration-200" style="width: 0%"></div>
             </div>
           </div>
 
-          <div class="relative z-10 pt-5 border-t border-black/15 flex items-end justify-between">
-            <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Sumber File</p>
-              <p class="font-display font-extrabold text-base">master emway.xls</p>
-            </div>
-            <div class="text-right">
-              <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Kunci Pencarian</p>
-              <p class="font-display font-extrabold text-sm">Emway • KLS • Barcode</p>
-            </div>
+          <div class="pt-4 border-t border-charcoal/5 flex items-center justify-between text-xs">
+            <span class="text-warmGrey">Sesi pencarian hari ini</span>
+            <span class="font-display font-bold text-charcoal tabular-nums"><span id="statSessionScans">0</span> barang</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURE CARDS (4 Fintech Action / Info Cards) -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      <button onclick="focusSearchWithMode('Barcode')" class="text-left rounded-[26px] bg-lavender p-5 sm:p-6 border border-brandPurple/10 hover:-translate-y-1 transition-transform">
-        <div class="w-10 h-10 rounded-2xl bg-brandPurple text-white flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h1v12H4V6zm3 0h2v12H7V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6zm4 0h2v12h-2V6z"/></svg>
+    <!-- CATEGORY NAVIGATION (Circular Icon Containers + Labels) -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <button onclick="openScannerModal()" class="group rounded-[20px] bg-white p-5 shadow-card text-left hover:-translate-y-0.5 transition-all flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-coralSoft text-coral flex items-center justify-center shrink-0 group-hover:bg-coral group-hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h1v12H4V6zm3 0h2v12H7V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6zm4 0h2v12h-2V6z"/></svg>
         </div>
-        <p class="text-xs font-bold text-brandPurple uppercase tracking-wider">Mode 01</p>
-        <p class="font-display font-extrabold text-xl text-ink mt-1">Scan Barcode</p>
-        <p class="text-xs text-neutral-600 mt-1">Kamera atau scanner laser</p>
+        <div>
+          <p class="font-display font-semibold text-sm text-charcoal">Scan Barcode</p>
+          <p class="text-xs text-warmGrey">Kamera HP</p>
+        </div>
       </button>
 
-      <button onclick="focusSearchWithMode('Item Emway')" class="text-left rounded-[26px] bg-ink text-white p-5 sm:p-6 shadow-soft hover:-translate-y-1 transition-transform">
-        <div class="w-10 h-10 rounded-2xl bg-limeNeon text-ink flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+      <button onclick="focusSearchWithMode('Item Emway')" class="group rounded-[20px] bg-white p-5 shadow-card text-left hover:-translate-y-0.5 transition-all flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-cream text-charcoal flex items-center justify-center shrink-0 group-hover:bg-coralSoft group-hover:text-coral transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
         </div>
-        <p class="text-xs font-bold text-limeNeon uppercase tracking-wider">Mode 02</p>
-        <p class="font-display font-extrabold text-xl mt-1">Item Emway</p>
-        <p class="text-xs text-neutral-400 mt-1">Pencarian kode Emway</p>
+        <div>
+          <p class="font-display font-semibold text-sm text-charcoal">Item Emway</p>
+          <p class="text-xs text-warmGrey">Kode Emway</p>
+        </div>
       </button>
 
-      <button onclick="focusSearchWithMode('KLS')" class="text-left rounded-[26px] bg-white p-5 sm:p-6 border border-black/10 shadow-soft hover:-translate-y-1 transition-transform">
-        <div class="w-10 h-10 rounded-2xl bg-neutral-100 text-ink flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <button onclick="focusSearchWithMode('KLS')" class="group rounded-[20px] bg-white p-5 shadow-card text-left hover:-translate-y-0.5 transition-all flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-cream text-charcoal flex items-center justify-center shrink-0 group-hover:bg-coralSoft group-hover:text-coral transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
         </div>
-        <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Mode 03</p>
-        <p class="font-display font-extrabold text-xl text-ink mt-1">Kode KLS</p>
-        <p class="text-xs text-neutral-500 mt-1">Lookup instan via KLS</p>
+        <div>
+          <p class="font-display font-semibold text-sm text-charcoal">Kode KLS</p>
+          <p class="text-xs text-warmGrey">Lookup KLS</p>
+        </div>
       </button>
 
-      <div class="rounded-[26px] bg-limeSoft p-5 sm:p-6 border border-black/10">
-        <div class="w-10 h-10 rounded-2xl bg-ink text-white flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <button onclick="focusSearchWithMode('Item SAP')" class="group rounded-[20px] bg-white p-5 shadow-card text-left hover:-translate-y-0.5 transition-all flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-cream text-charcoal flex items-center justify-center shrink-0 group-hover:bg-coralSoft group-hover:text-coral transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         </div>
-        <p class="text-xs font-bold text-ink/70 uppercase tracking-wider">Riwayat Sesi</p>
-        <p id="statSessionScans" class="font-display font-extrabold text-3xl text-ink mt-1 tabular-nums">0</p>
-        <p class="text-xs text-ink/70 mt-1">Barang dicek hari ini</p>
-      </div>
+        <div>
+          <p class="font-display font-semibold text-sm text-charcoal">Item SAP</p>
+          <p class="text-xs text-warmGrey">Kode SAP</p>
+        </div>
+      </button>
     </section>
 
     <!-- MAIN LOOKUP WORKSPACE -->
     <section id="lookup" class="space-y-6">
-      <!-- Search Bar Card -->
-      <div class="rounded-[32px] bg-white p-6 sm:p-8 border border-black/10 shadow-soft space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Search Card -->
+      <div class="rounded-[24px] bg-white p-6 sm:p-8 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-brandPurple">Pencarian Cepat Multi-Kode</span>
-            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">Scan atau Masukkan Kode Barang</h2>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-charcoal">Cari Detail Barang</h2>
+            <p class="text-xs sm:text-sm text-warmGrey mt-0.5">Masukkan Item Emway, KLS, Barcode, atau Item SAP.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleSound()" id="btnSound" class="px-4 py-2 rounded-full bg-canvas border border-black/10 text-xs font-bold text-ink hover:bg-neutral-200 transition-colors">
-              🔊 Suara: ON
-            </button>
-            <button onclick="openScannerModal()" class="px-4 py-2 rounded-full bg-ink text-limeNeon text-xs font-bold hover:bg-brandPurple hover:text-white transition-colors inline-flex items-center gap-1.5">
-              📷 Buka Kamera
-            </button>
-          </div>
+          <button onclick="openScannerModal()" class="self-start sm:self-auto px-4 py-2 rounded-full bg-cream text-charcoal hover:bg-coralSoft hover:text-coral text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Buka Kamera
+          </button>
         </div>
 
         <form onsubmit="handleManualSearch(event)" class="flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
-            <svg class="w-5 h-5 text-neutral-400 absolute left-5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-warmGrey absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
             <input
@@ -244,130 +238,147 @@
               id="searchInput"
               autocomplete="off"
               placeholder="Ketik Item Emway, KLS, atau Barcode lalu tekan Enter..."
-              class="w-full pl-12 pr-20 py-4 rounded-2xl bg-canvas border-2 border-transparent focus:border-brandPurple focus:bg-white outline-none text-base font-semibold text-ink tabular-nums transition-all"
+              class="w-full pl-12 pr-20 py-4 rounded-2xl bg-cream border border-transparent focus:border-coral/40 focus:bg-white outline-none text-sm sm:text-base font-medium text-charcoal tabular-nums transition-all"
             />
-            <button type="button" onclick="clearSearchInput()" id="btnClearInput" class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-xs font-bold text-ink">
+            <button type="button" onclick="clearSearchInput()" id="btnClearInput" class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-sand hover:bg-charcoal hover:text-white text-xs font-medium text-charcoal transition-colors">
               Hapus
             </button>
           </div>
-          <button type="submit" class="px-8 py-4 rounded-2xl bg-brandPurple text-white font-display font-extrabold text-sm hover:bg-ink hover:text-limeNeon transition-all shadow-soft shrink-0">
-            Cari Detail →
+          <button type="submit" class="px-8 py-4 rounded-2xl bg-charcoal text-white font-display font-semibold text-sm hover:bg-coral transition-colors shrink-0">
+            Cari Barang
           </button>
         </form>
       </div>
 
-      <!-- RESULT AREA (Balance Card Style) -->
+      <!-- RESULT CONTAINER -->
       <div id="resultContainer" class="hidden space-y-4"></div>
 
-      <!-- EMPTY / INITIAL STATE -->
-      <div id="emptyState" class="rounded-[32px] bg-white/70 border-2 border-dashed border-black/10 p-10 sm:p-14 text-center space-y-3">
-        <div class="w-14 h-14 rounded-2xl bg-lavender text-brandPurple mx-auto flex items-center justify-center font-display font-extrabold text-2xl">
-          ✦
+      <!-- EMPTY STATE -->
+      <div id="emptyState" class="rounded-[24px] bg-white/70 p-10 sm:p-12 text-center space-y-2.5">
+        <div class="w-12 h-12 rounded-full bg-cream text-warmGrey mx-auto flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
-        <h3 class="font-display font-extrabold text-xl text-ink">Siap Memindai Detail Barang</h3>
-        <p class="text-sm text-neutral-500 max-w-md mx-auto">
-          Hasil pencarian akan menampilkan <strong>Item SAP</strong>, <strong>Item Emway</strong>, <strong>KLS</strong>, <strong>Brand By TKD</strong>, <strong>Description TKD</strong>, <strong>Department</strong>, dan <strong>Barcode</strong> secara lengkap.
+        <h3 class="font-display font-semibold text-lg text-charcoal">Belum Ada Pencarian</h3>
+        <p class="text-sm text-warmGrey max-w-md mx-auto">
+          Hasil detail akan menampilkan <strong>Item SAP</strong>, <strong>Item Emway</strong>, <strong>KLS</strong>, <strong>Brand By TKD</strong>, <strong>Description TKD</strong>, <strong>Department</strong>, dan <strong>Barcode</strong>.
         </p>
       </div>
     </section>
 
-    <!-- RECENT SCANS -->
-    <section id="recent" class="rounded-[32px] bg-white p-6 sm:p-8 border border-black/10 shadow-soft space-y-5">
+    <!-- RECENT SCANS CARD -->
+    <section id="recent" class="rounded-[24px] bg-white p-6 sm:p-8 shadow-card space-y-5">
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h2 class="font-display font-extrabold text-2xl text-ink">Riwayat Pencarian Sesi Ini</h2>
-          <p class="text-sm text-neutral-500">Klik salah satu baris untuk membuka kembali detail lengkapnya.</p>
+          <h2 class="font-display font-bold text-xl text-charcoal">Riwayat Pencarian</h2>
+          <p class="text-xs sm:text-sm text-warmGrey">Klik baris untuk membuka kembali detail lengkapnya.</p>
         </div>
-        <button onclick="clearRecent()" class="px-4 py-2 rounded-full bg-canvas hover:bg-rose-50 hover:text-rose-600 text-xs font-bold text-neutral-600 transition-colors">
-          Bersihkan Riwayat
+        <button onclick="clearRecent()" class="px-3.5 py-1.5 rounded-full bg-cream hover:bg-coralSoft hover:text-coral text-xs font-medium text-warmGrey transition-colors">
+          Bersihkan
         </button>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-black/10 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-              <th class="py-3 px-4">Waktu</th>
-              <th class="py-3 px-4">Item Emway</th>
-              <th class="py-3 px-4">KLS</th>
-              <th class="py-3 px-4">Description TKD</th>
-              <th class="py-3 px-4">Brand / Dept</th>
-              <th class="py-3 px-4 text-right">Barcode</th>
+            <tr class="border-b border-charcoal/5 text-[11px] font-semibold uppercase tracking-wider text-warmGrey">
+              <th class="py-3 px-3">Waktu</th>
+              <th class="py-3 px-3">Item Emway</th>
+              <th class="py-3 px-3">KLS</th>
+              <th class="py-3 px-3">Description TKD</th>
+              <th class="py-3 px-3">Brand / Dept</th>
+              <th class="py-3 px-3 text-right">Barcode</th>
             </tr>
           </thead>
-          <tbody id="recentTableBody" class="divide-y divide-black/5 text-sm">
+          <tbody id="recentTableBody" class="divide-y divide-charcoal/5 text-sm">
             <tr>
-              <td colspan="6" class="py-10 text-center text-neutral-400 font-medium">Belum ada barang yang dicari pada sesi ini.</td>
+              <td colspan="6" class="py-10 text-center text-warmGrey text-xs">Belum ada barang yang dicari pada sesi ini.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- PROMOTIONAL / ARCHITECTURE BANNER (Purple + Lime Green) -->
-    <section id="panduan" class="rounded-[36px] bg-brandPurple text-white p-8 sm:p-12 relative overflow-hidden shadow-pop">
-      <div class="absolute right-0 top-0 w-72 h-72 bg-limeNeon/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-        <div class="space-y-3 max-w-2xl">
-          <span class="inline-block px-4 py-1.5 rounded-full bg-limeNeon text-ink text-xs font-extrabold uppercase tracking-wider">
-            Tips Operasional Master
-          </span>
-          <h2 class="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
-            Cukup Upload Ulang <code class="bg-black/20 px-2.5 py-0.5 rounded-xl text-limeNeon text-2xl sm:text-3xl">master emway.xls</code> ke GitHub.
-          </h2>
-          <p class="text-purple-100 text-sm sm:text-base leading-relaxed">
-            Setiap ada pembaruan data barang, ganti file Excel di repository GitHub lalu tekan tombol <strong>Update Master</strong> di pojok kanan atas perangkat kasir/petugas untuk menyegarkan database IndexedDB.
-          </p>
-        </div>
-        <button onclick="syncMasterFromGitHub()" class="shrink-0 px-8 py-4 rounded-full bg-limeNeon text-ink font-display font-extrabold text-sm hover:bg-white transition-colors shadow-soft">
-          Update Master Sekarang ↻
-        </button>
+    <!-- INFO MASTER BANNER (Soft Minimalist Card) -->
+    <section id="panduan" class="rounded-[24px] bg-white p-7 sm:p-9 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5 max-w-xl">
+        <span class="text-xs font-semibold text-coral uppercase tracking-wider">Pembaruan Data Master</span>
+        <h3 class="font-display font-bold text-xl sm:text-2xl text-charcoal">Sinkronisasi langsung dari GitHub</h3>
+        <p class="text-sm text-warmGrey leading-relaxed">
+          Setelah mengganti file <code class="px-2 py-0.5 rounded-lg bg-cream text-charcoal text-xs font-medium">master emway.xls</code> di repository GitHub, tekan tombol Update Master agar IndexedDB di perangkat ini ikut diperbarui.
+        </p>
       </div>
+      <button onclick="syncMasterFromGitHub()" class="shrink-0 px-6 py-3.5 rounded-full bg-cream hover:bg-coral hover:text-white text-charcoal font-display font-semibold text-sm transition-colors">
+        Update Master Sekarang
+      </button>
     </section>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-black/10 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 font-medium">
+  <!-- FOOTER (Desktop) -->
+  <footer class="hidden md:block max-w-6xl mx-auto px-8 pt-10 pb-6 text-xs text-warmGrey">
+    <div class="border-t border-charcoal/5 pt-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="w-6 h-6 rounded-lg bg-ink text-limeNeon font-display font-extrabold flex items-center justify-center text-[11px]">E✦</span>
-        <span class="font-bold text-ink">EmwayVault</span>
-        <span>• GitHub Pages + IndexedDB Lookup</span>
+        <span class="font-display font-bold text-charcoal">EmwayVault</span>
+        <span>• GitHub Pages + IndexedDB</span>
       </div>
-      <div>Kunci Aktif: Item Emway • KLS • Barcode • Item SAP</div>
+      <div>Item SAP • Item Emway • KLS • Brand • Description • Department • Barcode</div>
     </div>
   </footer>
 
+  <!-- MOBILE BOTTOM NAVIGATION (Dark Charcoal Floating Bar) -->
+  <nav class="md:hidden fixed bottom-4 left-4 right-4 z-40">
+    <div class="max-w-md mx-auto bg-charcoalDark text-white/60 rounded-full px-6 py-3 shadow-float flex items-center justify-between">
+      <a href="#dashboard" class="flex flex-col items-center gap-0.5 text-coral">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-medium">Home</span>
+      </a>
+      <a href="#lookup" class="flex flex-col items-center gap-0.5 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="text-[10px] font-medium">Cari</span>
+      </a>
+      <button onclick="openScannerModal()" class="w-11 h-11 -my-2 rounded-full bg-coral text-white flex items-center justify-center shadow-card">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
+      </button>
+      <a href="#recent" class="flex flex-col items-center gap-0.5 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-medium">Riwayat</span>
+      </a>
+      <button onclick="syncMasterFromGitHub()" class="flex flex-col items-center gap-0.5 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span class="text-[10px] font-medium">Sync</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- MODAL SCANNER KAMERA -->
-  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-[32px] max-w-md w-full p-6 space-y-4 shadow-pop">
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-charcoalDark/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] max-w-md w-full p-6 space-y-4 shadow-float">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-brandPurple">Kamera Aktif</span>
-          <h3 class="font-display font-extrabold text-xl text-ink">Arahkan ke Barcode</h3>
+          <p class="text-xs font-medium text-coral">Kamera Aktif</p>
+          <h3 class="font-display font-bold text-lg text-charcoal">Arahkan ke Barcode</h3>
         </div>
-        <button onclick="closeScannerModal()" class="w-10 h-10 rounded-full bg-neutral-100 hover:bg-rose-100 hover:text-rose-600 font-bold text-ink transition-colors">✕</button>
+        <button onclick="closeScannerModal()" class="w-9 h-9 rounded-full bg-cream hover:bg-coralSoft hover:text-coral font-semibold text-charcoal transition-colors">✕</button>
       </div>
 
-      <div id="reader" class="w-full overflow-hidden rounded-2xl bg-black min-h-[260px]"></div>
+      <div id="reader" class="w-full overflow-hidden rounded-[18px] bg-charcoalDark min-h-[260px]"></div>
 
-      <p class="text-xs text-center text-neutral-500">
+      <p class="text-xs text-center text-warmGrey">
         Mendukung EAN-13, EAN-8, Code 128, UPC, dan QR Code.
       </p>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-    <div id="toastBox" class="px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm">
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastBox" class="px-5 py-3.5 rounded-2xl shadow-float font-medium text-xs sm:text-sm max-w-sm">
       <span id="toastText"></span>
     </div>
   </div>
 
   <script>
     // =====================================================
-    // 1. KONFIGURASI INDEXEDDB
+    // 1. KONFIGURASI INDEXEDDB (TIDAK DIUBAH)
     // =====================================================
     const DB_NAME = 'EmwayMasterDB';
     const DB_VERSION = 1;
@@ -428,7 +439,6 @@
         let records = [];
         const cacheBust = `?v=${Date.now()}`;
 
-        // Prioritas 1: master.zip (hasil GitHub Actions, super ringan)
         const zipRes = await fetch('./master.zip' + cacheBust);
         if (zipRes.ok) {
           setProgress(35, 'Mengekstrak master.zip...');
@@ -439,7 +449,6 @@
           const text = await jsonFile.async('string');
           records = JSON.parse(text);
         } else {
-          // Fallback 2: baca langsung "master emway.xls" via SheetJS
           setProgress(30, 'Membaca master emway.xls...');
           const xlsRes = await fetch(encodeURI('./master emway.xls') + cacheBust);
           if (!xlsRes.ok) throw new Error('File master.zip maupun master emway.xls tidak ditemukan di GitHub.');
@@ -471,7 +480,6 @@
 
         if (!records.length) throw new Error('Data master kosong.');
 
-        // Simpan ke IndexedDB secara batch agar UI tetap mulus
         setProgress(55, `Menyimpan ${records.length.toLocaleString('id-ID')} SKU ke IndexedDB...`);
         await clearAndInsertBatch(records, (pct) => {
           setProgress(55 + Math.round(pct * 0.43), `Menyimpan ke IndexedDB (${Math.round(pct)}%)...`);
@@ -564,18 +572,18 @@
       if (stats && stats.total > 0) {
         totalEl.textContent = stats.total.toLocaleString('id-ID');
         syncEl.textContent = `Terakhir update: ${stats.lastSync}`;
-        badgeEl.textContent = 'SIAP OFFLINE';
-        badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-ink text-limeNeon';
+        badgeEl.textContent = 'Siap Offline';
+        badgeEl.className = 'px-3 py-1 rounded-full bg-coralSoft text-coral text-[11px] font-semibold';
       } else {
         totalEl.textContent = '0';
-        syncEl.textContent = 'Klik "Update Master" untuk mengunduh data';
-        badgeEl.textContent = 'BELUM SYNC';
-        badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-rose-600';
+        syncEl.textContent = 'Tekan "Update Master" untuk mengunduh data';
+        badgeEl.textContent = 'Belum Sync';
+        badgeEl.className = 'px-3 py-1 rounded-full bg-cream text-warmGrey text-[11px] font-semibold';
       }
     }
 
     // =====================================================
-    // 3. PENCARIAN INSTAN DI INDEXEDDB (EMWAY / KLS / BARCODE / SAP)
+    // 3. PENCARIAN INSTAN DI INDEXEDDB
     // =====================================================
     function queryByIndex(indexName, key) {
       return new Promise((resolve) => {
@@ -599,7 +607,6 @@
         queryByIndex('sap', q)
       ]);
 
-      // Gabungkan & hilangkan duplikat berdasarkan ID internal
       const map = new Map();
       const attach = (arr, matchedVia) => {
         for (const item of arr) {
@@ -640,44 +647,39 @@
 
       if (!items.length) {
         container.innerHTML = `
-          <div class="rounded-[32px] bg-rose-50 border border-rose-200 p-8 text-center space-y-2">
-            <span class="inline-block px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase">Tidak Ditemukan</span>
-            <h3 class="font-display font-extrabold text-2xl text-rose-900">Kode "${escapeHtml(query)}" Tidak Ada di Master</h3>
-            <p class="text-sm text-rose-700/80">Pastikan kode Item Emway, KLS, atau Barcode benar, atau tekan <strong>Update Master</strong> jika ini barang baru.</p>
+          <div class="rounded-[24px] bg-white p-8 shadow-card text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-coralSoft text-coral text-xs font-semibold">Tidak Ditemukan</span>
+            <h3 class="font-display font-bold text-xl text-charcoal">Kode "${escapeHtml(query)}" tidak ada di master</h3>
+            <p class="text-sm text-warmGrey">Pastikan kode Item Emway, KLS, atau Barcode sudah benar, atau lakukan <strong>Update Master</strong>.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = items.map((item) => `
-        <div class="rounded-[32px] bg-ink text-white p-6 sm:p-8 shadow-pop relative overflow-hidden">
-          <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-brandPurple/30 blur-3xl pointer-events-none"></div>
-
-          <!-- Top Badges -->
-          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="rounded-[24px] bg-white p-6 sm:p-8 shadow-card space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3.5 py-1 rounded-full bg-limeNeon text-ink text-xs font-extrabold uppercase tracking-wider">
+              <span class="px-3 py-1 rounded-full bg-coralSoft text-coral text-xs font-semibold">
                 Cocok via ${escapeHtml(item.matchedVia)}
               </span>
-              <span class="px-3.5 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold">
+              <span class="px-3 py-1 rounded-full bg-cream text-warmGrey text-xs font-medium">
                 ${escapeHtml(item.dept || 'Tanpa Department')}
               </span>
             </div>
-            <span class="text-xs font-semibold text-neutral-400 tabular-nums">⚡ ${elapsedMs} ms (IndexedDB)</span>
+            <span class="text-xs text-warmGrey tabular-nums">${elapsedMs} ms • IndexedDB</span>
           </div>
 
-          <!-- Main Product Title (Balance Card Typography) -->
-          <div class="relative z-10 pb-6 border-b border-white/10">
-            <p class="text-xs font-bold uppercase tracking-widest text-limeNeon mb-1">
+          <div class="pb-5 border-b border-charcoal/5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-coral mb-1">
               ${escapeHtml(item.brand || 'Brand Tidak Tercantum')}
             </p>
-            <h3 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight text-white">
+            <h3 class="font-display font-bold text-2xl sm:text-3xl leading-snug text-charcoal">
               ${escapeHtml(item.desc || '(Tanpa Deskripsi)')}
             </h3>
           </div>
 
-          <!-- Detail Grid (Semua 7 Header Master Emway) -->
-          <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             ${detailTile('Item SAP', item.sap, true)}
             ${detailTile('Item Emway', item.emway, true)}
             ${detailTile('KLS', item.kls, true)}
@@ -694,15 +696,15 @@
       const copyAttr = copyable && value
         ? `onclick="copyText('${escapeJs(value)}', '${label}')" title="Klik untuk salin"`
         : '';
-      const cursorClass = copyable && value ? 'cursor-pointer hover:border-limeNeon hover:bg-white/10' : '';
+      const cursorClass = copyable && value ? 'cursor-pointer hover:bg-coralSoft/60' : '';
 
       return `
-        <div ${copyAttr} class="rounded-2xl bg-white/5 border border-white/10 p-4 transition-all ${cursorClass}">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
+        <div ${copyAttr} class="rounded-2xl bg-cream p-4 transition-colors ${cursorClass}">
+          <p class="text-[11px] font-medium text-warmGrey flex items-center justify-between">
             <span>${label}</span>
-            ${copyable && value ? '<span class="text-limeNeon">Salin</span>' : ''}
+            ${copyable && value ? '<span class="text-coral text-[10px] font-semibold">Salin</span>' : ''}
           </p>
-          <p class="font-display font-bold text-sm sm:text-base text-white mt-1 break-all tabular-nums">${safeVal}</p>
+          <p class="font-display font-semibold text-sm text-charcoal mt-1 break-all tabular-nums">${safeVal}</p>
         </div>
       `;
     }
@@ -724,17 +726,17 @@
     function renderRecentTable() {
       const tbody = document.getElementById('recentTableBody');
       if (!recentScans.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-neutral-400 font-medium">Belum ada barang yang dicari pada sesi ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-warmGrey text-xs">Belum ada barang yang dicari pada sesi ini.</td></tr>';
         return;
       }
       tbody.innerHTML = recentScans.map((r, i) => `
-        <tr onclick="reopenRecent(${i})" class="hover:bg-lavender/50 cursor-pointer transition-colors">
-          <td class="py-3.5 px-4 text-xs font-bold text-neutral-400 tabular-nums">${r.scannedAt}</td>
-          <td class="py-3.5 px-4 font-display font-bold text-ink tabular-nums">${escapeHtml(r.emway || '-')}</td>
-          <td class="py-3.5 px-4 font-semibold text-brandPurple tabular-nums">${escapeHtml(r.kls || '-')}</td>
-          <td class="py-3.5 px-4 font-medium text-ink max-w-xs truncate">${escapeHtml(r.desc || '-')}</td>
-          <td class="py-3.5 px-4 text-xs text-neutral-600">${escapeHtml(r.brand || '-')} • ${escapeHtml(r.dept || '-')}</td>
-          <td class="py-3.5 px-4 text-right font-semibold text-neutral-700 tabular-nums">${escapeHtml(r.barcode || '-')}</td>
+        <tr onclick="reopenRecent(${i})" class="hover:bg-cream/80 cursor-pointer transition-colors">
+          <td class="py-3.5 px-3 text-xs text-warmGrey tabular-nums">${r.scannedAt}</td>
+          <td class="py-3.5 px-3 font-display font-semibold text-charcoal tabular-nums">${escapeHtml(r.emway || '-')}</td>
+          <td class="py-3.5 px-3 font-medium text-coral tabular-nums">${escapeHtml(r.kls || '-')}</td>
+          <td class="py-3.5 px-3 text-charcoal max-w-xs truncate">${escapeHtml(r.desc || '-')}</td>
+          <td class="py-3.5 px-3 text-xs text-warmGrey">${escapeHtml(r.brand || '-')} • ${escapeHtml(r.dept || '-')}</td>
+          <td class="py-3.5 px-3 text-right font-medium text-charcoal tabular-nums">${escapeHtml(r.barcode || '-')}</td>
         </tr>
       `).join('');
     }
@@ -789,7 +791,7 @@
     }
 
     // =====================================================
-    // 6. UTILITAS (SUARA, COPY, TOAST, HELPER)
+    // 6. UTILITAS
     // =====================================================
     function playBeep(success) {
       if (!soundEnabled) return;
@@ -809,7 +811,9 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('btnSound').textContent = soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+      document.getElementById('soundIconOn').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundIconOff').classList.toggle('hidden', soundEnabled);
+      showToast(soundEnabled ? 'Suara scan diaktifkan.' : 'Suara scan dimatikan.', 'success');
     }
 
     function focusSearchWithMode(mode) {
@@ -828,7 +832,7 @@
 
     function copyText(text, label) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast(`${label} (${text}) disalin ke clipboard.`, 'success');
+        showToast(`${label} (${text}) disalin.`, 'success');
       });
     }
 
@@ -838,11 +842,11 @@
       const box = document.getElementById('toastBox');
       document.getElementById('toastText').textContent = msg;
       box.className = type === 'success'
-        ? 'px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm bg-ink text-limeNeon border border-limeNeon/30'
-        : 'px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm bg-rose-600 text-white';
+        ? 'px-5 py-3.5 rounded-2xl shadow-float font-medium text-xs sm:text-sm max-w-sm bg-charcoalDark text-white'
+        : 'px-5 py-3.5 rounded-2xl shadow-float font-medium text-xs sm:text-sm max-w-sm bg-coral text-white';
       toast.classList.remove('translate-y-24', 'opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3200);
     }
 
     function escapeHtml(s) {
@@ -852,18 +856,15 @@
       return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
-    // Event input untuk menampilkan tombol Hapus
     document.getElementById('searchInput').addEventListener('input', (e) => {
       document.getElementById('btnClearInput').classList.toggle('hidden', e.target.value.length === 0);
     });
 
-    // Init saat halaman dibuka
     window.addEventListener('DOMContentLoaded', async () => {
       await openDB();
       await refreshDashboardMeta();
       const stats = await getMeta('stats');
       if (!stats || stats.total === 0) {
-        // Otomatis coba sinkronkan pertama kali jika IndexedDB masih kosong
         syncMasterFromGitHub();
       }
     });
