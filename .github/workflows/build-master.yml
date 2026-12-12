@@ -1,0 +1,74 @@
+name: Build Master Emway ZIP
+
+on:
+  push:
+    paths:
+      - 'master emway.xls'
+      - 'master emway.xlsx'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install pandas xlrd openpyxl
+
+      - name: Convert Master Excel to Compact JSON ZIP
+        run: |
+          python - << 'EOF'
+          import os, json, zipfile
+          import pandas as pd
+
+          filename = 'master emway.xls' if os.path.exists('master emway.xls') else 'master emway.xlsx'
+          # Baca semua kolom sebagai string agar leading zero (0 di depan) tidak hilang
+          df = pd.read_excel(filename, dtype=str).fillna('')
+          df.columns = [str(c).strip() for c in df.columns]
+
+          def pick(row, keys):
+              for k in keys:
+                  if k in df.columns:
+                      val = str(row[k]).strip()
+                      if val.endswith('.0'):
+                          val = val[:-2]
+                      return val
+              return ''
+
+          records = []
+          for _, row in df.iterrows():
+              item = {
+                  "sap": pick(row, ["Item SAP", "ITEM SAP"]),
+                  "emway": pick(row, ["Item Emway", "ITEM EMWAY"]),
+                  "kls": pick(row, ["KLS", "kls"]),
+                  "brand": pick(row, ["Brand By TKD", "BRAND BY TKD"]),
+                  "desc": pick(row, ["Description TKD", "DESCRIPTION TKD"]),
+                  "dept": pick(row, ["Department", "DEPARTMENT"]),
+                  "barcode": pick(row, ["Barcode", "BARCODE"])
+              }
+              if item["emway"] or item["kls"] or item["barcode"] or item["sap"]:
+                  records.append(item)
+
+          with zipfile.ZipFile('master.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
+              zf.writestr('master.json', json.dumps(records, ensure_ascii=False, separators=(',', ':')))
+
+          print(f"Berhasil mengonversi {len(records)} item ke master.zip")
+          EOF
+
+      - name: Commit & Push master.zip
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add master.zip
+          git diff --staged --quiet || git commit -m "Auto-update master.zip dari master emway.xls"
+          git push
