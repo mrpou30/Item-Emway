@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmwayVault — Pencarian Detail Barang Master Emway</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip (untuk ekstrak master.zip) -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <!-- SheetJS (fallback jika membaca master emway.xls langsung) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Html5-QRCode (Scanner Barcode Kamera) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            limeNeon: '#C8F92E',
+            limeSoft: '#E9FF9E',
+            brandPurple: '#7C3AED',
+            lavender: '#EDE9FE',
+            ink: '#0E0E11',
+            canvas: '#F8F9FA',
+          },
+          boxShadow: {
+            soft: '0 12px 32px -12px rgba(14, 14, 17, 0.08)',
+            pop: '0 18px 40px -15px rgba(124, 58, 237, 0.24)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #F8F9FA; color: #0E0E11; scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .doodle-underline {
+      background-image: linear-gradient(120deg, #C8F92E 0%, #C8F92E 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 38%;
+      background-position: 0 88%;
+    }
+    #reader video { border-radius: 20px; object-fit: cover; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-limeNeon selection:text-ink">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-black/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-ink flex items-center justify-center text-limeNeon font-display font-extrabold text-xl shadow-soft group-hover:rotate-6 transition-transform">
+          E✦
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-xl tracking-tight text-ink block leading-none">EmwayVault</span>
+          <span class="text-[11px] font-semibold text-brandPurple tracking-wider uppercase">Master Lookup Engine</span>
+        </div>
+      </a>
+
+      <!-- Center Nav -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-neutral-600">
+        <a href="#dashboard" class="hover:text-ink transition-colors">Dashboard</a>
+        <a href="#lookup" class="hover:text-ink transition-colors">Cari / Scan</a>
+        <a href="#recent" class="hover:text-ink transition-colors">Riwayat Scan</a>
+        <a href="#panduan" class="hover:text-ink transition-colors">Arsitektur</a>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="syncMasterFromGitHub()" id="btnSyncTop" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-ink bg-neutral-100 hover:bg-lavender hover:text-brandPurple transition-colors">
+          <svg id="syncSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Update Master</span>
+        </button>
+        <a href="#lookup" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-ink text-limeNeon hover:bg-brandPurple hover:text-white transition-all shadow-soft">
+          Mulai Scan
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-12">
+
+    <!-- HERO SECTION + DIGITAL WALLET MASTER STATUS CARD -->
+    <section id="dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Headline -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lavender text-brandPurple text-xs font-bold tracking-wide uppercase">
+          <span class="w-2 h-2 rounded-full bg-brandPurple animate-pulse"></span>
+          GitHub Pages • IndexedDB Local Engine
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight text-ink">
+          Cek Detail Barang <span class="text-brandPurple">Master Emway</span> Dalam <span class="doodle-underline">Hitungan Milidetik.</span>
+        </h1>
+
+        <p class="text-neutral-600 text-base sm:text-lg max-w-xl leading-relaxed">
+          Scan barcode atau ketik <strong class="text-ink">Item Emway</strong>, <strong class="text-ink">KLS</strong>, maupun <strong class="text-ink">Barcode</strong>. Data tersimpan lokal di perangkat via IndexedDB sehingga ringan, responsif, dan tetap jalan meski sinyal lemah.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="openScannerModal()" class="px-7 py-3.5 rounded-full bg-ink text-limeNeon font-bold text-sm hover:bg-brandPurple hover:text-white transition-colors shadow-soft inline-flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
+            Scan Barcode Kamera
+          </button>
+          <button onclick="syncMasterFromGitHub()" class="px-6 py-3.5 rounded-full bg-white border border-black/10 text-sm font-bold text-ink hover:border-brandPurple transition-colors">
+            Sinkronkan Master GitHub
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Lime Green Digital Wallet Style Status Card -->
+      <div class="lg:col-span-5 relative">
+        <div class="absolute -top-6 -right-4 w-36 h-36 bg-brandPurple/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative rounded-[32px] bg-limeNeon text-ink p-7 sm:p-8 shadow-soft border border-black/10 overflow-hidden">
+          <svg class="absolute -right-8 -top-8 w-44 h-44 text-black/5 pointer-events-none" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="18" stroke-dasharray="16 14" />
+          </svg>
+
+          <div class="flex items-center justify-between mb-6 relative z-10">
+            <span class="px-3.5 py-1 rounded-full bg-ink text-limeNeon text-xs font-bold uppercase tracking-wider">
+              IndexedDB Vault
+            </span>
+            <span id="dbStatusBadge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/70 text-ink">
+              Memeriksa...
+            </span>
+          </div>
+
+          <div class="relative z-10 mb-6">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-70">Total SKU Tersimpan di Perangkat</p>
+            <div id="heroTotalSku" class="font-display font-extrabold text-5xl sm:text-[54px] tracking-tight tabular-nums leading-none mt-1">
+              0
+            </div>
+            <p id="heroLastSync" class="mt-2 text-xs font-bold text-ink/75">
+              Belum pernah sinkronisasi
+            </p>
+          </div>
+
+          <!-- Progress Bar (hanya muncul saat sync) -->
+          <div id="syncProgressWrap" class="hidden relative z-10 mb-5">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span id="syncProgressLabel">Mengunduh master...</span>
+              <span id="syncProgressPct" class="tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/15 overflow-hidden">
+              <div id="syncProgressBar" class="h-full bg-ink rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="relative z-10 pt-5 border-t border-black/15 flex items-end justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Sumber File</p>
+              <p class="font-display font-extrabold text-base">master emway.xls</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] font-bold uppercase tracking-wider opacity-65">Kunci Pencarian</p>
+              <p class="font-display font-extrabold text-sm">Emway • KLS • Barcode</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURE CARDS (4 Fintech Action / Info Cards) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <button onclick="focusSearchWithMode('Barcode')" class="text-left rounded-[26px] bg-lavender p-5 sm:p-6 border border-brandPurple/10 hover:-translate-y-1 transition-transform">
+        <div class="w-10 h-10 rounded-2xl bg-brandPurple text-white flex items-center justify-center mb-4">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h1v12H4V6zm3 0h2v12H7V6zm4 0h1v12h-1V6zm3 0h2v12h-2V6zm4 0h2v12h-2V6z"/></svg>
+        </div>
+        <p class="text-xs font-bold text-brandPurple uppercase tracking-wider">Mode 01</p>
+        <p class="font-display font-extrabold text-xl text-ink mt-1">Scan Barcode</p>
+        <p class="text-xs text-neutral-600 mt-1">Kamera atau scanner laser</p>
+      </button>
+
+      <button onclick="focusSearchWithMode('Item Emway')" class="text-left rounded-[26px] bg-ink text-white p-5 sm:p-6 shadow-soft hover:-translate-y-1 transition-transform">
+        <div class="w-10 h-10 rounded-2xl bg-limeNeon text-ink flex items-center justify-center mb-4">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+        </div>
+        <p class="text-xs font-bold text-limeNeon uppercase tracking-wider">Mode 02</p>
+        <p class="font-display font-extrabold text-xl mt-1">Item Emway</p>
+        <p class="text-xs text-neutral-400 mt-1">Pencarian kode Emway</p>
+      </button>
+
+      <button onclick="focusSearchWithMode('KLS')" class="text-left rounded-[26px] bg-white p-5 sm:p-6 border border-black/10 shadow-soft hover:-translate-y-1 transition-transform">
+        <div class="w-10 h-10 rounded-2xl bg-neutral-100 text-ink flex items-center justify-center mb-4">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        </div>
+        <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Mode 03</p>
+        <p class="font-display font-extrabold text-xl text-ink mt-1">Kode KLS</p>
+        <p class="text-xs text-neutral-500 mt-1">Lookup instan via KLS</p>
+      </button>
+
+      <div class="rounded-[26px] bg-limeSoft p-5 sm:p-6 border border-black/10">
+        <div class="w-10 h-10 rounded-2xl bg-ink text-white flex items-center justify-center mb-4">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <p class="text-xs font-bold text-ink/70 uppercase tracking-wider">Riwayat Sesi</p>
+        <p id="statSessionScans" class="font-display font-extrabold text-3xl text-ink mt-1 tabular-nums">0</p>
+        <p class="text-xs text-ink/70 mt-1">Barang dicek hari ini</p>
+      </div>
+    </section>
+
+    <!-- MAIN LOOKUP WORKSPACE -->
+    <section id="lookup" class="space-y-6">
+      <!-- Search Bar Card -->
+      <div class="rounded-[32px] bg-white p-6 sm:p-8 border border-black/10 shadow-soft space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brandPurple">Pencarian Cepat Multi-Kode</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">Scan atau Masukkan Kode Barang</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleSound()" id="btnSound" class="px-4 py-2 rounded-full bg-canvas border border-black/10 text-xs font-bold text-ink hover:bg-neutral-200 transition-colors">
+              🔊 Suara: ON
+            </button>
+            <button onclick="openScannerModal()" class="px-4 py-2 rounded-full bg-ink text-limeNeon text-xs font-bold hover:bg-brandPurple hover:text-white transition-colors inline-flex items-center gap-1.5">
+              📷 Buka Kamera
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleManualSearch(event)" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-neutral-400 absolute left-5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              autocomplete="off"
+              placeholder="Ketik Item Emway, KLS, atau Barcode lalu tekan Enter..."
+              class="w-full pl-12 pr-20 py-4 rounded-2xl bg-canvas border-2 border-transparent focus:border-brandPurple focus:bg-white outline-none text-base font-semibold text-ink tabular-nums transition-all"
+            />
+            <button type="button" onclick="clearSearchInput()" id="btnClearInput" class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-xs font-bold text-ink">
+              Hapus
+            </button>
+          </div>
+          <button type="submit" class="px-8 py-4 rounded-2xl bg-brandPurple text-white font-display font-extrabold text-sm hover:bg-ink hover:text-limeNeon transition-all shadow-soft shrink-0">
+            Cari Detail →
+          </button>
+        </form>
+      </div>
+
+      <!-- RESULT AREA (Balance Card Style) -->
+      <div id="resultContainer" class="hidden space-y-4"></div>
+
+      <!-- EMPTY / INITIAL STATE -->
+      <div id="emptyState" class="rounded-[32px] bg-white/70 border-2 border-dashed border-black/10 p-10 sm:p-14 text-center space-y-3">
+        <div class="w-14 h-14 rounded-2xl bg-lavender text-brandPurple mx-auto flex items-center justify-center font-display font-extrabold text-2xl">
+          ✦
+        </div>
+        <h3 class="font-display font-extrabold text-xl text-ink">Siap Memindai Detail Barang</h3>
+        <p class="text-sm text-neutral-500 max-w-md mx-auto">
+          Hasil pencarian akan menampilkan <strong>Item SAP</strong>, <strong>Item Emway</strong>, <strong>KLS</strong>, <strong>Brand By TKD</strong>, <strong>Description TKD</strong>, <strong>Department</strong>, dan <strong>Barcode</strong> secara lengkap.
+        </p>
+      </div>
+    </section>
+
+    <!-- RECENT SCANS -->
+    <section id="recent" class="rounded-[32px] bg-white p-6 sm:p-8 border border-black/10 shadow-soft space-y-5">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl text-ink">Riwayat Pencarian Sesi Ini</h2>
+          <p class="text-sm text-neutral-500">Klik salah satu baris untuk membuka kembali detail lengkapnya.</p>
+        </div>
+        <button onclick="clearRecent()" class="px-4 py-2 rounded-full bg-canvas hover:bg-rose-50 hover:text-rose-600 text-xs font-bold text-neutral-600 transition-colors">
+          Bersihkan Riwayat
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-black/10 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+              <th class="py-3 px-4">Waktu</th>
+              <th class="py-3 px-4">Item Emway</th>
+              <th class="py-3 px-4">KLS</th>
+              <th class="py-3 px-4">Description TKD</th>
+              <th class="py-3 px-4">Brand / Dept</th>
+              <th class="py-3 px-4 text-right">Barcode</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody" class="divide-y divide-black/5 text-sm">
+            <tr>
+              <td colspan="6" class="py-10 text-center text-neutral-400 font-medium">Belum ada barang yang dicari pada sesi ini.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROMOTIONAL / ARCHITECTURE BANNER (Purple + Lime Green) -->
+    <section id="panduan" class="rounded-[36px] bg-brandPurple text-white p-8 sm:p-12 relative overflow-hidden shadow-pop">
+      <div class="absolute right-0 top-0 w-72 h-72 bg-limeNeon/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-limeNeon text-ink text-xs font-extrabold uppercase tracking-wider">
+            Tips Operasional Master
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
+            Cukup Upload Ulang <code class="bg-black/20 px-2.5 py-0.5 rounded-xl text-limeNeon text-2xl sm:text-3xl">master emway.xls</code> ke GitHub.
+          </h2>
+          <p class="text-purple-100 text-sm sm:text-base leading-relaxed">
+            Setiap ada pembaruan data barang, ganti file Excel di repository GitHub lalu tekan tombol <strong>Update Master</strong> di pojok kanan atas perangkat kasir/petugas untuk menyegarkan database IndexedDB.
+          </p>
+        </div>
+        <button onclick="syncMasterFromGitHub()" class="shrink-0 px-8 py-4 rounded-full bg-limeNeon text-ink font-display font-extrabold text-sm hover:bg-white transition-colors shadow-soft">
+          Update Master Sekarang ↻
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-black/10 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 font-medium">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-ink text-limeNeon font-display font-extrabold flex items-center justify-center text-[11px]">E✦</span>
+        <span class="font-bold text-ink">EmwayVault</span>
+        <span>• GitHub Pages + IndexedDB Lookup</span>
+      </div>
+      <div>Kunci Aktif: Item Emway • KLS • Barcode • Item SAP</div>
+    </div>
+  </footer>
+
+  <!-- MODAL SCANNER KAMERA -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-md w-full p-6 space-y-4 shadow-pop">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brandPurple">Kamera Aktif</span>
+          <h3 class="font-display font-extrabold text-xl text-ink">Arahkan ke Barcode</h3>
+        </div>
+        <button onclick="closeScannerModal()" class="w-10 h-10 rounded-full bg-neutral-100 hover:bg-rose-100 hover:text-rose-600 font-bold text-ink transition-colors">✕</button>
+      </div>
+
+      <div id="reader" class="w-full overflow-hidden rounded-2xl bg-black min-h-[260px]"></div>
+
+      <p class="text-xs text-center text-neutral-500">
+        Mendukung EAN-13, EAN-8, Code 128, UPC, dan QR Code.
+      </p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastBox" class="px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm">
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. KONFIGURASI INDEXEDDB
+    // =====================================================
+    const DB_NAME = 'EmwayMasterDB';
+    const DB_VERSION = 1;
+    const STORE_ITEMS = 'items';
+    const STORE_META = 'meta';
+
+    let db = null;
+    let html5QrCode = null;
+    let soundEnabled = true;
+    let recentScans = [];
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_ITEMS)) {
+            const store = database.createObjectStore(STORE_ITEMS, { keyPath: 'id', autoIncrement: true });
+            store.createIndex('emway', 'emwayNorm', { unique: false });
+            store.createIndex('kls', 'klsNorm', { unique: false });
+            store.createIndex('barcode', 'barcodeNorm', { unique: false });
+            store.createIndex('sap', 'sapNorm', { unique: false });
+          }
+          if (!database.objectStoreNames.contains(STORE_META)) {
+            database.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function normKey(v) {
+      return String(v || '').trim().toUpperCase();
+    }
+
+    function cleanCell(v) {
+      let s = String(v ?? '').trim();
+      if (s.endsWith('.0')) s = s.slice(0, -2);
+      return s;
+    }
+
+    // =====================================================
+    // 2. SINKRONISASI MASTER DARI GITHUB (ZIP -> Fallback XLS)
+    // =====================================================
+    async function syncMasterFromGitHub() {
+      const spinner = document.getElementById('syncSpinner');
+      const progressWrap = document.getElementById('syncProgressWrap');
+      const progressBar = document.getElementById('syncProgressBar');
+      const progressPct = document.getElementById('syncProgressPct');
+      const progressLabel = document.getElementById('syncProgressLabel');
+
+      spinner.classList.add('animate-spin');
+      progressWrap.classList.remove('hidden');
+      setProgress(10, 'Mengunduh master dari GitHub...');
+
+      try {
+        let records = [];
+        const cacheBust = `?v=${Date.now()}`;
+
+        // Prioritas 1: master.zip (hasil GitHub Actions, super ringan)
+        const zipRes = await fetch('./master.zip' + cacheBust);
+        if (zipRes.ok) {
+          setProgress(35, 'Mengekstrak master.zip...');
+          const blob = await zipRes.blob();
+          const zip = await JSZip.loadAsync(blob);
+          const jsonFile = zip.file('master.json');
+          if (!jsonFile) throw new Error('master.json tidak ditemukan dalam master.zip');
+          const text = await jsonFile.async('string');
+          records = JSON.parse(text);
+        } else {
+          // Fallback 2: baca langsung "master emway.xls" via SheetJS
+          setProgress(30, 'Membaca master emway.xls...');
+          const xlsRes = await fetch(encodeURI('./master emway.xls') + cacheBust);
+          if (!xlsRes.ok) throw new Error('File master.zip maupun master emway.xls tidak ditemukan di GitHub.');
+          const buf = await xlsRes.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array', raw: false });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+
+          records = rows.map((r) => {
+            const get = (names) => {
+              for (const n of names) {
+                for (const k of Object.keys(r)) {
+                  if (k.trim().toLowerCase() === n.toLowerCase()) return cleanCell(r[k]);
+                }
+              }
+              return '';
+            };
+            return {
+              sap: get(['Item SAP']),
+              emway: get(['Item Emway']),
+              kls: get(['KLS']),
+              brand: get(['Brand By TKD']),
+              desc: get(['Description TKD']),
+              dept: get(['Department']),
+              barcode: get(['Barcode'])
+            };
+          }).filter(it => it.emway || it.kls || it.barcode || it.sap);
+        }
+
+        if (!records.length) throw new Error('Data master kosong.');
+
+        // Simpan ke IndexedDB secara batch agar UI tetap mulus
+        setProgress(55, `Menyimpan ${records.length.toLocaleString('id-ID')} SKU ke IndexedDB...`);
+        await clearAndInsertBatch(records, (pct) => {
+          setProgress(55 + Math.round(pct * 0.43), `Menyimpan ke IndexedDB (${Math.round(pct)}%)...`);
+        });
+
+        const nowLabel = new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }).format(new Date());
+
+        await saveMeta('stats', { total: records.length, lastSync: nowLabel });
+        setProgress(100, 'Selesai!');
+        await refreshDashboardMeta();
+        showToast(`Berhasil sinkronisasi ${records.length.toLocaleString('id-ID')} barang ke perangkat.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal update master: ' + err.message, 'error');
+      } finally {
+        spinner.classList.remove('animate-spin');
+        setTimeout(() => progressWrap.classList.add('hidden'), 1200);
+      }
+
+      function setProgress(pct, label) {
+        progressBar.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+        progressLabel.textContent = label;
+      }
+    }
+
+    async function clearAndInsertBatch(records, onProgress) {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ITEMS, 'readwrite');
+        tx.objectStore(STORE_ITEMS).clear();
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+
+      const CHUNK = 2000;
+      for (let i = 0; i < records.length; i += CHUNK) {
+        const slice = records.slice(i, i + CHUNK);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_ITEMS, 'readwrite');
+          const store = tx.objectStore(STORE_ITEMS);
+          for (const r of slice) {
+            store.add({
+              sap: r.sap || '',
+              emway: r.emway || '',
+              kls: r.kls || '',
+              brand: r.brand || '',
+              desc: r.desc || '',
+              dept: r.dept || '',
+              barcode: r.barcode || '',
+              sapNorm: normKey(r.sap),
+              emwayNorm: normKey(r.emway),
+              klsNorm: normKey(r.kls),
+              barcodeNorm: normKey(r.barcode)
+            });
+          }
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        if (onProgress) onProgress(Math.min(100, ((i + slice.length) / records.length) * 100));
+      }
+    }
+
+    function saveMeta(key, value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getMeta(key) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function refreshDashboardMeta() {
+      const stats = await getMeta('stats');
+      const totalEl = document.getElementById('heroTotalSku');
+      const syncEl = document.getElementById('heroLastSync');
+      const badgeEl = document.getElementById('dbStatusBadge');
+
+      if (stats && stats.total > 0) {
+        totalEl.textContent = stats.total.toLocaleString('id-ID');
+        syncEl.textContent = `Terakhir update: ${stats.lastSync}`;
+        badgeEl.textContent = 'SIAP OFFLINE';
+        badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-ink text-limeNeon';
+      } else {
+        totalEl.textContent = '0';
+        syncEl.textContent = 'Klik "Update Master" untuk mengunduh data';
+        badgeEl.textContent = 'BELUM SYNC';
+        badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-rose-600';
+      }
+    }
+
+    // =====================================================
+    // 3. PENCARIAN INSTAN DI INDEXEDDB (EMWAY / KLS / BARCODE / SAP)
+    // =====================================================
+    function queryByIndex(indexName, key) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_ITEMS, 'readonly');
+        const idx = tx.objectStore(STORE_ITEMS).index(indexName);
+        const req = idx.getAll(key);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function lookupCode(rawInput) {
+      const q = normKey(rawInput);
+      if (!q) return;
+
+      const t0 = performance.now();
+      const [byBarcode, byEmway, byKls, bySap] = await Promise.all([
+        queryByIndex('barcode', q),
+        queryByIndex('emway', q),
+        queryByIndex('kls', q),
+        queryByIndex('sap', q)
+      ]);
+
+      // Gabungkan & hilangkan duplikat berdasarkan ID internal
+      const map = new Map();
+      const attach = (arr, matchedVia) => {
+        for (const item of arr) {
+          if (!map.has(item.id)) map.set(item.id, { ...item, matchedVia });
+        }
+      };
+      attach(byBarcode, 'Barcode');
+      attach(byEmway, 'Item Emway');
+      attach(byKls, 'KLS');
+      attach(bySap, 'Item SAP');
+
+      const results = Array.from(map.values());
+      const elapsed = Math.max(1, Math.round(performance.now() - t0));
+
+      renderResults(results, rawInput.trim(), elapsed);
+
+      if (results.length > 0) {
+        playBeep(true);
+        addToRecent(results[0]);
+      } else {
+        playBeep(false);
+      }
+    }
+
+    function handleManualSearch(e) {
+      e.preventDefault();
+      const input = document.getElementById('searchInput');
+      lookupCode(input.value);
+      input.select();
+    }
+
+    function renderResults(items, query, elapsedMs) {
+      const container = document.getElementById('resultContainer');
+      const empty = document.getElementById('emptyState');
+
+      empty.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="rounded-[32px] bg-rose-50 border border-rose-200 p-8 text-center space-y-2">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase">Tidak Ditemukan</span>
+            <h3 class="font-display font-extrabold text-2xl text-rose-900">Kode "${escapeHtml(query)}" Tidak Ada di Master</h3>
+            <p class="text-sm text-rose-700/80">Pastikan kode Item Emway, KLS, atau Barcode benar, atau tekan <strong>Update Master</strong> jika ini barang baru.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => `
+        <div class="rounded-[32px] bg-ink text-white p-6 sm:p-8 shadow-pop relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-brandPurple/30 blur-3xl pointer-events-none"></div>
+
+          <!-- Top Badges -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3.5 py-1 rounded-full bg-limeNeon text-ink text-xs font-extrabold uppercase tracking-wider">
+                Cocok via ${escapeHtml(item.matchedVia)}
+              </span>
+              <span class="px-3.5 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold">
+                ${escapeHtml(item.dept || 'Tanpa Department')}
+              </span>
+            </div>
+            <span class="text-xs font-semibold text-neutral-400 tabular-nums">⚡ ${elapsedMs} ms (IndexedDB)</span>
+          </div>
+
+          <!-- Main Product Title (Balance Card Typography) -->
+          <div class="relative z-10 pb-6 border-b border-white/10">
+            <p class="text-xs font-bold uppercase tracking-widest text-limeNeon mb-1">
+              ${escapeHtml(item.brand || 'Brand Tidak Tercantum')}
+            </p>
+            <h3 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight text-white">
+              ${escapeHtml(item.desc || '(Tanpa Deskripsi)')}
+            </h3>
+          </div>
+
+          <!-- Detail Grid (Semua 7 Header Master Emway) -->
+          <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6">
+            ${detailTile('Item SAP', item.sap, true)}
+            ${detailTile('Item Emway', item.emway, true)}
+            ${detailTile('KLS', item.kls, true)}
+            ${detailTile('Barcode', item.barcode, true)}
+            ${detailTile('Brand By TKD', item.brand, false)}
+            ${detailTile('Department', item.dept, false)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function detailTile(label, value, copyable) {
+      const safeVal = value ? escapeHtml(value) : '-';
+      const copyAttr = copyable && value
+        ? `onclick="copyText('${escapeJs(value)}', '${label}')" title="Klik untuk salin"`
+        : '';
+      const cursorClass = copyable && value ? 'cursor-pointer hover:border-limeNeon hover:bg-white/10' : '';
+
+      return `
+        <div ${copyAttr} class="rounded-2xl bg-white/5 border border-white/10 p-4 transition-all ${cursorClass}">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
+            <span>${label}</span>
+            ${copyable && value ? '<span class="text-limeNeon">Salin</span>' : ''}
+          </p>
+          <p class="font-display font-bold text-sm sm:text-base text-white mt-1 break-all tabular-nums">${safeVal}</p>
+        </div>
+      `;
+    }
+
+    // =====================================================
+    // 4. RIWAYAT SCAN SESI
+    // =====================================================
+    function addToRecent(item) {
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(new Date()).replace(/\./g, ':');
+
+      recentScans.unshift({ ...item, scannedAt: timeStr });
+      if (recentScans.length > 30) recentScans.pop();
+      document.getElementById('statSessionScans').textContent = recentScans.length;
+      renderRecentTable();
+    }
+
+    function renderRecentTable() {
+      const tbody = document.getElementById('recentTableBody');
+      if (!recentScans.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-neutral-400 font-medium">Belum ada barang yang dicari pada sesi ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = recentScans.map((r, i) => `
+        <tr onclick="reopenRecent(${i})" class="hover:bg-lavender/50 cursor-pointer transition-colors">
+          <td class="py-3.5 px-4 text-xs font-bold text-neutral-400 tabular-nums">${r.scannedAt}</td>
+          <td class="py-3.5 px-4 font-display font-bold text-ink tabular-nums">${escapeHtml(r.emway || '-')}</td>
+          <td class="py-3.5 px-4 font-semibold text-brandPurple tabular-nums">${escapeHtml(r.kls || '-')}</td>
+          <td class="py-3.5 px-4 font-medium text-ink max-w-xs truncate">${escapeHtml(r.desc || '-')}</td>
+          <td class="py-3.5 px-4 text-xs text-neutral-600">${escapeHtml(r.brand || '-')} • ${escapeHtml(r.dept || '-')}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-neutral-700 tabular-nums">${escapeHtml(r.barcode || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function reopenRecent(idx) {
+      const item = recentScans[idx];
+      if (!item) return;
+      renderResults([item], item.barcode || item.emway || item.kls, 1);
+      document.getElementById('lookup').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearRecent() {
+      recentScans = [];
+      document.getElementById('statSessionScans').textContent = '0';
+      renderRecentTable();
+    }
+
+    // =====================================================
+    // 5. SCANNER KAMERA (HTML5-QRCODE)
+    // =====================================================
+    async function openScannerModal() {
+      document.getElementById('scannerModal').classList.remove('hidden');
+      html5QrCode = new Html5Qrcode('reader');
+      try {
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 250, height: 140 } },
+          (decodedText) => {
+            closeScannerModal();
+            const input = document.getElementById('searchInput');
+            input.value = decodedText;
+            document.getElementById('btnClearInput').classList.remove('hidden');
+            lookupCode(decodedText);
+          },
+          () => {}
+        );
+      } catch (err) {
+        showToast('Tidak dapat mengakses kamera: ' + err, 'error');
+        closeScannerModal();
+      }
+    }
+
+    async function closeScannerModal() {
+      document.getElementById('scannerModal').classList.add('hidden');
+      if (html5QrCode) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (_) {}
+        html5QrCode = null;
+      }
+    }
+
+    // =====================================================
+    // 6. UTILITAS (SUARA, COPY, TOAST, HELPER)
+    // =====================================================
+    function playBeep(success) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = success ? 'sine' : 'sawtooth';
+        osc.frequency.value = success ? 1050 : 260;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (success ? 0.11 : 0.25));
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    }
+
+    function focusSearchWithMode(mode) {
+      const input = document.getElementById('searchInput');
+      input.placeholder = `Masukkan kode ${mode} lalu tekan Enter...`;
+      input.focus();
+      document.getElementById('lookup').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('btnClearInput').classList.add('hidden');
+      input.focus();
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`${label} (${text}) disalin ke clipboard.`, 'success');
+      });
+    }
+
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.className = type === 'success'
+        ? 'px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm bg-ink text-limeNeon border border-limeNeon/30'
+        : 'px-5 py-4 rounded-2xl shadow-pop font-semibold text-sm max-w-sm bg-rose-600 text-white';
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // Event input untuk menampilkan tombol Hapus
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      document.getElementById('btnClearInput').classList.toggle('hidden', e.target.value.length === 0);
+    });
+
+    // Init saat halaman dibuka
+    window.addEventListener('DOMContentLoaded', async () => {
+      await openDB();
+      await refreshDashboardMeta();
+      const stats = await getMeta('stats');
+      if (!stats || stats.total === 0) {
+        // Otomatis coba sinkronkan pertama kali jika IndexedDB masih kosong
+        syncMasterFromGitHub();
+      }
+    });
+  </script>
+</body>
+</html>
